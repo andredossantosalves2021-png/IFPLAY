@@ -1,9 +1,3 @@
-// Rotas de contas (esqueci minha senha, gestão de usuários), bloqueios de
-// horário e o lembrete por e-mail antes da reserva.
-//
-// Registrado no server.js com:
-//   registrarRotasContasBloqueios(app, { supabase, obterUsuarioAutenticado, ... })
-
 import bcrypt from 'bcryptjs'
 import { randomBytes, createHash } from 'node:crypto'
 import { enviarEmail, montarHtml, escaparHtml, urlDoSite, emailConfigurado } from './email.js'
@@ -63,15 +57,12 @@ export function registrarRotasContasBloqueios(app, deps) {
         return { usuario }
     }
 
-    // ---------- Saúde (para o cron-job.org manter o Render acordado) ----------
 
     app.get('/saude', (c) => c.json({ ok: true }))
 
-    // ---------- Redefinição de senha ----------
 
     async function enviarLinkRedefinicao(usuario, pedidoPeloAdmin) {
 
-        // Um link por vez: apaga os anteriores ainda não usados
         await supabase
             .from('redefinicao_senha')
             .delete()
@@ -93,7 +84,6 @@ export function registrarRotasContasBloqueios(app, deps) {
             return { ok: false }
         }
 
-        // O token vai depois do # para não aparecer nos registros do servidor
         const link = urlDoSite() + '/REDEFINIR/redefinir.html#token=' + token
 
         const resultado = await enviarEmail({
@@ -131,7 +121,6 @@ export function registrarRotasContasBloqueios(app, deps) {
                 return c.json({ sucesso: false, mensagem: 'Digite o e-mail da sua conta.' }, 400)
             }
 
-            // Limite: 3 pedidos por e-mail e 10 por endereço de internet a cada 15 min
             const chaveEmail = 'esqueci:' + email
             const chaveIp = 'esqueci-ip:' + obterIpCliente(c)
 
@@ -148,7 +137,6 @@ export function registrarRotasContasBloqueios(app, deps) {
                 .eq('email', email)
                 .maybeSingle()
 
-            // Mesma resposta exista ou não a conta (não revela quem está cadastrado)
             if (usuario && usuario.status_cadastro === 'APROVADO') {
                 await enviarLinkRedefinicao(usuario, false)
             }
@@ -186,7 +174,6 @@ export function registrarRotasContasBloqueios(app, deps) {
                 return c.json({ sucesso: false, mensagem: 'Este link expirou ou já foi usado. Peça um novo.' }, 400)
             }
 
-            // Marca como usado primeiro (o filtro usado_em = null impede uso duplo)
             const { data: marcado } = await supabase
                 .from('redefinicao_senha')
                 .update({ usado_em: new Date().toISOString() })
@@ -208,7 +195,6 @@ export function registrarRotasContasBloqueios(app, deps) {
                 return c.json({ sucesso: false, mensagem: 'Não foi possível salvar a nova senha.' }, 500)
             }
 
-            // Encerra as sessões abertas: quem tinha a senha antiga sai
             await supabase.from('sessoes').delete().eq('id_usuario', pedido.id_usuario)
 
             return c.json({ sucesso: true, mensagem: 'Senha alterada! Entre com a nova senha.' })
@@ -219,7 +205,6 @@ export function registrarRotasContasBloqueios(app, deps) {
         }
     })
 
-    // ---------- Gestão de usuários (admin) ----------
 
     app.get('/usuarios', async (c) => {
 
@@ -280,7 +265,6 @@ export function registrarRotasContasBloqueios(app, deps) {
                 return c.json({ sucesso: false, mensagem: 'Nada para alterar.' }, 400)
             }
 
-            // Um administrador não muda a função nem desativa outro administrador
             const { data: alvo } = await supabase
                 .from('usuario')
                 .select('id_usuario, tipo_usuario')
@@ -300,7 +284,6 @@ export function registrarRotasContasBloqueios(app, deps) {
                 return c.json({ sucesso: false, mensagem: 'Um administrador não pode mudar a função nem desativar outro administrador.' }, 403)
             }
 
-            // Evita que o admin tire o próprio acesso sem querer
             if (
                 id === Number(admin.id_usuario) &&
                 (atualizacao.status_cadastro === 'DESATIVADO' ||
@@ -324,7 +307,6 @@ export function registrarRotasContasBloqueios(app, deps) {
                 return c.json({ sucesso: false, mensagem: 'Usuário não encontrado.' }, 404)
             }
 
-            // Desativou: derruba as sessões abertas dessa pessoa
             if (atualizacao.status_cadastro === 'DESATIVADO') {
                 await supabase.from('sessoes').delete().eq('id_usuario', id)
             }
@@ -385,7 +367,6 @@ export function registrarRotasContasBloqueios(app, deps) {
         }
     })
 
-    // ---------- Bloqueios de horário ----------
 
     app.get('/bloqueios', async (c) => {
 
@@ -462,7 +443,6 @@ export function registrarRotasContasBloqueios(app, deps) {
                 return c.json({ sucesso: false, mensagem: 'Explique o motivo do bloqueio (de 3 a 200 letras).' }, 400)
             }
 
-            // Reservas que caem dentro do bloqueio (e ainda não terminaram)
             const { data: candidatas, error: erroReservas } = await supabase
                 .from('reserva')
                 .select('id_reserva, data_reserva, horario_inicio, horario_fim, modalidade, status, id_usuario, usuario!fk_reserva_usuario(nome)')
@@ -489,7 +469,6 @@ export function registrarRotasContasBloqueios(app, deps) {
                 return !jaTerminou && pegaHorario
             })
 
-            // Primeiro passo: mostra o que será cancelado e espera confirmação
             if (afetadas.length > 0 && body.confirmar !== true) {
                 return c.json({
                     sucesso: true,
@@ -594,7 +573,6 @@ export function registrarRotasContasBloqueios(app, deps) {
                 return c.json({ sucesso: false, mensagem: 'Bloqueio não encontrado.' }, 404)
             }
 
-            // As reservas canceladas pelo bloqueio continuam canceladas
             return c.json({ sucesso: true })
 
         } catch (erro) {
@@ -602,10 +580,6 @@ export function registrarRotasContasBloqueios(app, deps) {
             return c.json({ sucesso: false, mensagem: 'Erro interno do servidor.' }, 500)
         }
     })
-
-    // ---------- Lembrete 1 hora antes ----------
-    // Roda a cada 5 minutos enquanto o servidor está acordado. No plano
-    // gratuito do Render, o cron-job.org acessando /saude mantém acordado.
 
     async function enviarLembretes() {
 
@@ -638,7 +612,6 @@ export function registrarRotasContasBloqueios(app, deps) {
 
             if (proximas.length === 0) return
 
-            // Marca antes de enviar: se dois processos rodarem juntos, só um envia
             const { data: marcadas, error: erroMarcar } = await supabase
                 .from('reserva')
                 .update({ lembrete_enviado_em: new Date().toISOString() })

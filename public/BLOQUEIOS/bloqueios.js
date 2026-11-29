@@ -1,5 +1,3 @@
-// Tela de bloqueios de horário (administrador).
-
 const form = document.getElementById('formBloqueio');
 const dataInicio = document.getElementById('dataInicio');
 const dataFim = document.getElementById('dataFim');
@@ -147,7 +145,6 @@ form.addEventListener('submit', async (e) => {
 
         let resposta = await enviarBloqueio(false);
 
-        // Há reservas no período: mostra quais serão canceladas e pede confirmação
         if (resposta.ok && resposta.dados.precisa_confirmar) {
 
             const afetadas = resposta.dados.afetadas || [];

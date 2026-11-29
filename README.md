@@ -111,23 +111,6 @@ npm run dev
 
 O banco de dados utiliza PostgreSQL através do Supabase.
 
-As principais tabelas são:
-
-* usuario
-* reserva
-* reclamacao
-* notificacao
-
-Para configurar o ambiente local, crie um arquivo `.env` na raiz do projeto:
-
-```env
-SUPABASE_URL=https://sxufrnplreddigozngzi.supabase.co
-
-SUPABASE_KEY=sb_publishable_bhJqtKY1mk57Fa-wF4xuHQ_wr96lVkn
-```
-
-Após criar o projeto no Supabase, execute os scripts SQL disponibilizados pela equipe para gerar as tabelas e relacionamentos necessários.
-
 ## Usuários de Teste
 
 **Aluno**
@@ -157,6 +140,4 @@ Após criar o projeto no Supabase, execute os scripts SQL disponibilizados pela 
 
 ## Status do Projeto
 
-Em desenvolvimento.
-
-As funcionalidades principais de autenticação e agendamento já foram implementadas, enquanto novas melhorias e integrações continuam sendo desenvolvidas pela equipe.
+Finalizado.

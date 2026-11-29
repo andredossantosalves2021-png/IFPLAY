@@ -18,7 +18,6 @@ let reservas = {};
 let bloqueiosPorDia = {};
 let tempoNotificacao;
 
-// Bloqueios de horário (manutenção, feriado...) entram no calendário
 async function carregarBloqueios() {
 
     try {
@@ -40,7 +39,6 @@ async function carregarBloqueios() {
             const dia = new Date(ai, mi - 1, di);
             const fim = new Date(af, mf - 1, df);
 
-            // Limite de segurança: no máximo 1 ano de dias por bloqueio
             for (let i = 0; dia <= fim && i < 370; i++) {
 
                 const chave = dia.getFullYear() + '-' + dia.getMonth() + '-' + dia.getDate();

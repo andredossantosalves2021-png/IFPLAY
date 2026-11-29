@@ -474,7 +474,6 @@ function formatarStatus(
     return 'PENDENTE';
 }
 
-// Administrador cancelando a reserva de outra pessoa precisa explicar o motivo
 function precisaMotivo(
     reserva
 ) {
@@ -491,7 +490,6 @@ function precisaMotivo(
     );
 }
 
-// Mostra só HH:MM (o banco guarda HH:MM:SS)
 function formatarHora(
     horario
 ) {
@@ -1148,7 +1146,6 @@ function abrirDetalhesGrupo(
         titulo
     );
 
-    // Dono da reserva (em "Minhas") ou administrador (em qualquer lista)
     const podeCancelar =
         filtroAtual ===
             'minhas' ||
@@ -1857,8 +1854,6 @@ botoesStatus.forEach(
     }
 );
 
-// Abre já num filtro vindo do link (ex.: reservas.html?filtro=pendentes,
-// usado quando o administrador clica numa notificação de reserva pendente)
 const filtroDoLink =
     new URLSearchParams(
         window.location.search

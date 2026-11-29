@@ -14,8 +14,6 @@ if (!usuario) {
     throw new Error('Sem usuário salvo.')
 }
 
-// O localStorage serve só para desenhar a tela rápido. Quem diz quem
-// está logado (e se é administrador) é o servidor, pelo cookie de sessão.
 async function validarSessaoNoServidor() {
 
     try {
@@ -62,7 +60,6 @@ async function validarSessaoNoServidor() {
         }
 
     } catch (erro) {
-        // Sem conexão: as rotas do servidor continuam exigindo a sessão
         console.error('Não foi possível validar a sessão:', erro)
     }
 }
@@ -122,7 +119,6 @@ const filtrosNotificacoes =
 const acoesNotificacoes =
     document.getElementById('acoesNotificacoes')
 
-// Seleção de várias notificações para marcar como lidas
 let modoSelecao = false
 
 const selecionadas = new Set()
@@ -132,7 +128,6 @@ let notificacoes = []
 const ehAdministrador =
     usuario.tipo_usuario === 'ADMINISTRADOR'
 
-// Nome que aparece em cada notificação, conforme o tipo salvo no banco
 const ROTULOS_TIPO_NOTIFICACAO = {
     RESERVA_PENDENTE: 'Reserva para aprovar',
     RESERVA_APROVADA: 'Reserva aprovada',
@@ -143,8 +138,6 @@ const ROTULOS_TIPO_NOTIFICACAO = {
     RESERVA_LEMBRETE: 'Lembrete'
 }
 
-// Abas do administrador. Cada tipo de notificação cai em uma aba;
-// tipos que não estão em nenhuma lista vão para "Outros".
 const CATEGORIAS_ADMIN = [
     { id: 'todas', rotulo: 'Todas', tipos: null },
     { id: 'reservas', rotulo: 'Reservas para aprovar', tipos: ['RESERVA_PENDENTE'] },
@@ -163,7 +156,6 @@ const TIPOS_COM_ABA_PROPRIA =
 
 let categoriaSelecionada = 'todas'
 
-// Para onde o administrador vai ao clicar em cada tipo de notificação
 const DESTINOS_ADMIN = {
     RESERVA_PENDENTE: '../RESERVAS/reservas.html?filtro=pendentes',
     RECLAMACAO_NOVA: '../RECLAMACOES/reclamacoes.html',
@@ -241,7 +233,6 @@ function renderizarFiltrosNotificacoes() {
                     }
                 )
 
-            // "Outros" só aparece quando há algo nela
             if (
                 categoria.id === 'outros' &&
                 daCategoria.length === 0
@@ -578,7 +569,6 @@ function renderizarAcoesNotificacoes(visiveis) {
 
     acoesNotificacoes.innerHTML = ''
 
-    // Tira da seleção o que não está mais na tela (aba trocada ou lista recarregada)
     const idsVisiveis =
         new Set(visiveis.map((n) => n.id_notificacao))
 
@@ -1150,10 +1140,7 @@ setInterval(
     carregarNotificacoes,
     30000
 )
-// ---------- Endereço por tela (#reservas, #agendar...) ----------
-// O dashboard mostra as telas dentro de um iframe. O endereço da página
-// passa a dizer qual tela está aberta, então recarregar (F5) volta para a
-// mesma tela e dá para mandar o link de uma tela específica.
+
 
 const ROTAS_DASHBOARD = {
     calendario: '/CALENDARIO/calendario.html',
@@ -1179,7 +1166,6 @@ function rotaPermitida(nome) {
 
 function nomeDaRotaPeloEndereco(caminhoComBusca) {
 
-    // Primeiro a correspondência exata (com ?filtro=...), depois só o caminho
     const exata = Object.keys(ROTAS_DASHBOARD).find(
         (nome) => ROTAS_DASHBOARD[nome] === caminhoComBusca
     )
@@ -1225,8 +1211,6 @@ function abrirRotaDoEndereco() {
 
     if (!nome || !rotaPermitida(nome)) {
 
-        // Endereço inventado ou sem permissão: não abre nada e volta a
-        // mostrar no endereço a tela que já está aberta
         if (nome) {
             let atualNome = null
             try {
@@ -1270,7 +1254,6 @@ iframe.addEventListener(
             return
         }
 
-        // Sessão expirou: o servidor mandou o iframe para o login
         if (caminho === '/' || caminho === '/index.html') {
             localStorage.removeItem('usuario')
             window.location.replace('../index.html')
@@ -1283,8 +1266,6 @@ iframe.addEventListener(
         const novoHash = nome && nome !== 'calendario' ? '#' + nome : ''
 
         if (window.location.hash !== novoHash) {
-            // replaceState: não cria entrada extra no histórico (o próprio
-            // iframe já cria, e o botão voltar continua funcionando)
             history.replaceState(null, '', window.location.pathname + window.location.search + novoHash)
         }
     }

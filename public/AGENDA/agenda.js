@@ -373,7 +373,6 @@ checkbox.addEventListener(
     atualizarModoReserva
 );
 
-// Limites da reserva (o servidor confere os mesmos valores)
 const ABERTURA_MINUTOS =
     7 * 60;
 
@@ -383,8 +382,6 @@ const FECHAMENTO_MINUTOS =
 const DURACAO_MAXIMA_MINUTOS =
     4 * 60;
 
-// Duração escolhida por último. Quando o horário inicial muda,
-// o final acompanha mantendo essa duração.
 let duracaoAtualMinutos =
     60;
 
@@ -436,8 +433,6 @@ function converterMinutosEmHorario(
     );
 }
 
-// Devolve a mensagem de erro do horário da reserva única,
-// ou null quando está tudo certo.
 function erroHorarioReservaUnica(
     inicio,
     fim
@@ -560,7 +555,6 @@ function atualizarResumo() {
         ')';
 }
 
-// Mudou o início: o final anda junto, mantendo a duração
 function ajustarFimPeloInicio() {
 
     if (!horarioInicio.value) {
@@ -595,8 +589,6 @@ function ajustarFimPeloInicio() {
 
     atualizarResumo();
 }
-
-// Mudou o final: guarda a nova duração (se for válida)
 function guardarDuracaoPeloFim() {
 
     if (
@@ -1095,8 +1087,7 @@ formReserva.addEventListener(
 
             try {
 
-                // Uma chamada só: o servidor confere todas as datas e
-                // cria todas ou nenhuma.
+
                 const resposta =
                     await fetch(
                         '/reservas/recorrente',
@@ -1342,7 +1333,6 @@ function restaurarRascunho() {
 
         } else {
 
-            // Rascunho antigo (com "duração" em horas)
             const horasAntigas =
                 Number(rascunho.duracao) || 1;
 
@@ -1423,10 +1413,6 @@ restaurarRascunho();
 
 aplicarDataDoCalendario();
 
-// ---------- Horários que já passaram (reserva única) ----------
-// Quando a data escolhida é hoje e o horário inicial já passou, ele é
-// adiantado para os próximos 5 minutos (o final acompanha).
-// O servidor também confere isso ao salvar.
 
 function atualizarHorariosDisponiveis() {
 
@@ -1477,7 +1463,6 @@ dataReserva.addEventListener(
     atualizarHorariosDisponiveis
 );
 
-// Se a página ficar aberta por horas, a lista acompanha o relógio.
 setInterval(
     atualizarHorariosDisponiveis,
     60 * 1000
@@ -1485,11 +1470,6 @@ setInterval(
 
 atualizarHorariosDisponiveis();
 
-
-// ---------- Horário livre na reserva recorrente ----------
-// Aceita qualquer minuto (ex.: 14:25), não só horas cheias.
-// Os campos começam em 07:00 e 08:00, para o seletor do navegador
-// não preencher sozinho com os minutos do relógio.
 
 [
     horarioInicioRecorrente,

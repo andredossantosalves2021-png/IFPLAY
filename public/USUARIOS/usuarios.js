@@ -1,6 +1,3 @@
-// Tela de usuários (administrador): cadastros pendentes e todos os usuários.
-// Tudo que vem do banco é mostrado com textContent (nunca innerHTML).
-
 const eu = JSON.parse(localStorage.getItem('usuario') || 'null');
 
 const lista = document.getElementById('lista');
@@ -60,20 +57,16 @@ function trocarAba(aba) {
 
     painelTodos.hidden = aba !== 'todos';
 
-    // Mantém a aba no endereço (o dashboard usa isso ao recarregar)
     const url = new URL(window.location.href);
     url.searchParams.set('aba', aba);
     history.replaceState(null, '', url.pathname + url.search);
 
-    // Atualiza o endereço do dashboard (#usuarios / #usuarios-todos).
-    // O endereço precisa ser montado a partir da página de cima: um "#..."
-    // solto seria lido como relativo a esta tela, e não ao dashboard.
     try {
         const topo = window.top.location;
         if (window.top !== window && topo.pathname.toLowerCase() === '/dashboard/dashboard.html') {
             topo.replace(topo.pathname + topo.search + '#' + (aba === 'todos' ? 'usuarios-todos' : 'usuarios'));
         }
-    } catch (e) { /* fora do dashboard: sem problema */ }
+    } catch (e) { }
 
     renderizar();
 }
@@ -215,8 +208,6 @@ function itemUsuario(u) {
 
     const acoes = criar('div', 'item-acoes');
 
-    // Administradores (você ou outro) não têm a função alterada por aqui:
-    // aparece só o nome da função, sem a lista.
     const ehAdmin = u.tipo_usuario === 'ADMINISTRADOR';
 
     if (ehAdmin) {
@@ -275,7 +266,6 @@ function itemUsuario(u) {
         }));
     }
 
-    // Desativar: nunca a si mesmo nem outro administrador ativo
     if (!souEu && !(ehAdmin && ativo) && (ativo || u.status_cadastro === 'DESATIVADO')) {
 
         acoes.appendChild(criarBotao(ativo ? 'Desativar' : 'Reativar', ativo ? 'botao-perigo' : '', async () => {

@@ -35,8 +35,6 @@ h1 {
     margin-bottom: 25px;
 }
 
-/* ===== Filtros ===== */
-
 .filtros {
     display: flex;
     flex-wrap: wrap;
@@ -148,7 +146,6 @@ h1 {
     margin-bottom: 14px;
 }
 
-/* ===== Itens da lista ===== */
 
 .item {
     background: white;
@@ -242,7 +239,6 @@ h1 {
     text-decoration: underline;
 }
 
-/* ===== Detalhes da avaliação ===== */
 
 .detalhes {
     margin-top: 12px;
@@ -353,7 +349,6 @@ h1 {
     font-size: 14px;
 }
 
-/* ===== Modo escuro ===== */
 
 html.dark-mode body {
     background: #1e293b;
@@ -459,7 +454,6 @@ html.dark-mode .erro {
     color: #fca5a5;
 }
 
-/* ===== Telas pequenas ===== */
 
 @media (max-width: 768px) {
     body {

@@ -45,12 +45,6 @@ const supabaseAdmin = createClient(
     }
 )
 
-// ---------- Páginas protegidas ----------
-// Antes, as telas só conferiam o localStorage, que qualquer um edita no
-// navegador. Agora o servidor só entrega as páginas .html internas para
-// quem tem uma sessão válida (cookie), e as de administrador só para admin.
-// Regra "negar por padrão": toda página .html é protegida, menos as públicas.
-
 const PAGINAS_PUBLICAS = new Set([
     '/',
     '/index.html',
@@ -126,7 +120,6 @@ app.use('*', async (c, next) => {
 
     if (!usuario) {
 
-        // Dentro do iframe do dashboard, o próprio dashboard leva para o login
         return c.redirect('/index.html', 302)
     }
 
@@ -280,8 +273,6 @@ app.post('/cadastro', async (c) => {
             return c.json({ sucesso: false, mensagem: 'O RA deve conter apenas números.' }, 400)
         }
 
-        // Nome: só letras (com acento), espaços, apóstrofo, ponto e hífen.
-        // Isso também impede que alguém cadastre HTML/JavaScript no lugar do nome.
         const nomeLimpo = nome.trim().replace(/\s+/g, ' ')
         const emailLimpo = email.trim().toLowerCase()
 
@@ -420,8 +411,6 @@ app.patch('/cadastros/:id', async (c) => {
             return c.json({ sucesso: false, mensagem: 'Status inválido.' }, 400)
         }
 
-        // Esta rota só decide cadastros novos (pendentes). Mudanças em contas
-        // já existentes passam pela tela de Usuários, que tem as próprias regras.
         const { data: cadastro } = await supabaseAdmin
             .from('usuario')
             .select('id_usuario, status_cadastro')
@@ -468,9 +457,6 @@ app.patch('/cadastros/:id', async (c) => {
 
 })
 
-// ---------- Limite de tentativas de login ----------
-// Fica na memória do servidor (zera se o Render reiniciar), o que já basta
-// para impedir alguém de testar milhares de senhas seguidas.
 const JANELA_TENTATIVAS_MS = 15 * 60 * 1000
 const MAX_FALHAS_POR_CONTA = 5
 const MAX_FALHAS_POR_IP = 30
@@ -478,8 +464,6 @@ const falhasLogin = new Map()
 
 function obterIpCliente(c) {
 
-    // No Render, o último endereço do X-Forwarded-For é o que o próprio
-    // Render adicionou (o do cliente); os anteriores podem ser inventados.
     const encaminhado = c.req.header('x-forwarded-for')
 
     if (encaminhado) {
@@ -521,8 +505,6 @@ setInterval(() => {
     }
 }, 5 * 60 * 1000).unref()
 
-// Hash de mentira para comparar quando o usuário não existe: assim a resposta
-// demora o mesmo tempo e não dá para descobrir quais RAs/e-mails existem.
 const HASH_FALSO = bcrypt.hashSync('senha-que-ninguem-usa-' + randomBytes(8).toString('hex'), 10)
 
 const MENSAGEM_LOGIN_INVALIDO = 'RA/e-mail ou senha inválidos.'
@@ -599,7 +581,6 @@ app.post('/login', async (c) => {
                 usuario ? usuario.senha : HASH_FALSO
             )
 
-        // Mesma mensagem para "não existe" e "senha errada"
         if (!usuario || !senhaValida) {
 
             registrarFalha(chaveConta)
@@ -660,7 +641,6 @@ const tokenSessao = randomBytes(32).toString('hex')
             Date.now() + 24 * 60 * 60 * 1000
         ).toISOString()
 
-        // Aproveita o login para apagar sessões vencidas (de qualquer pessoa)
         const { error: erroLimpeza } = await supabaseAdmin
             .from('sessoes')
             .delete()
@@ -1016,8 +996,6 @@ app.patch('/reservas/:id', async (c) => {
             )
         }
 
-        // Só reservas pendentes podem ser aprovadas (uma cancelada não "volta"
-        // sem passar de novo pela checagem de conflito)
         if (
             novoStatus === 'APROVADA' &&
             reserva.status !== 'PENDENTE'
@@ -1046,7 +1024,6 @@ app.patch('/reservas/:id', async (c) => {
             })
         }
 
-        // Administrador cancelando a reserva de outra pessoa: precisa explicar o motivo
         const adminCancelandoDeOutro =
             novoStatus === 'CANCELADA' &&
             ehAdmin &&
@@ -1095,7 +1072,7 @@ app.patch('/reservas/:id', async (c) => {
                 'id_reserva',
                 id
             )
-            // Só muda se ninguém mudou antes (dois admins ao mesmo tempo)
+
             .eq(
                 'status',
                 reserva.status
@@ -1128,7 +1105,6 @@ app.patch('/reservas/:id', async (c) => {
             )
         }
 
-        // Avisa o dono da reserva quando um administrador cancela
         if (
             adminCancelandoDeOutro
         ) {
@@ -1175,7 +1151,6 @@ app.patch('/reservas/:id', async (c) => {
             }
         }
 
-        // Avisa o dono quando a reserva pendente é aprovada (só uma vez)
         if (
             novoStatus === 'APROVADA' &&
             reserva.status === 'PENDENTE' &&
@@ -1284,9 +1259,6 @@ function formatarHorario(horario) {
         .slice(0, 5)
 }
 
-// Manda a mesma notificação para todos os administradores.
-// Se falhar, só registra o erro: a ação principal (reserva, reclamação,
-// cadastro) já foi salva e não deve ser desfeita por causa do aviso.
 async function notificarAdministradores(mensagem, tipo) {
 
     try {
@@ -1326,16 +1298,9 @@ async function notificarAdministradores(mensagem, tipo) {
     }
 }
 
-// Limites de qualquer reserva (única ou recorrente)
 const HORARIO_ABERTURA_MINUTOS = 7 * 60
 const HORARIO_FECHAMENTO_MINUTOS = 21 * 60
 const DURACAO_MAXIMA_MINUTOS = 4 * 60
-
-// ---------- Criação de reservas (única e recorrente) ----------
-// As duas telas usam a mesma função, então as regras são as mesmas:
-// horário de funcionamento, limite de 4h, conflitos e prioridade de
-// professor/administrador sobre aluno. Tudo é conferido ANTES de gravar,
-// e todas as datas entram num único INSERT: ou cria tudo, ou nada.
 
 const TIPOS_RESERVA = ['JOGO_LIVRE', 'AULA', 'EVENTO']
 const REGEX_DATA = /^\d{4}-\d{2}-\d{2}$/
@@ -1374,8 +1339,6 @@ function dataEhValida(data) {
     )
 }
 
-// Limite de reservas por aluno: no máximo 3 por semana (segunda a domingo),
-// contando pendentes e aprovadas.
 const LIMITE_RESERVAS_SEMANA_ALUNO = 3
 
 function semanaDaData(data) {
@@ -1395,7 +1358,6 @@ function semanaDaData(data) {
     return { inicio: paraTexto(segunda), fim: paraTexto(domingo) }
 }
 
-// Procura um bloqueio que pegue alguma das datas no horário pedido
 async function encontrarBloqueio(datas, inicioMinutos, fimMinutos) {
 
     const ordenadas = [...datas].sort()
@@ -1493,7 +1455,6 @@ async function criarReservas(usuarioAutenticado, datas, dados) {
         usuarioAutenticado.tipo_usuario === 'PROFESSOR' ||
         usuarioAutenticado.tipo_usuario === 'ADMINISTRADOR'
 
-    // Horários bloqueados pelo administrador valem para todo mundo
     const bloqueio = await encontrarBloqueio(datas, novoInicio, novoFim)
 
     if (bloqueio.erro) {
@@ -1582,7 +1543,6 @@ async function criarReservas(usuarioAutenticado, datas, dados) {
         return resposta(409, { sucesso: false, mensagem, datas_com_conflito: datasBloqueadas })
     }
 
-    // Reservas de aluno que vão ceder lugar à reserva prioritária
     const reservasDeAlunos = possuiPrioridade ? conflitantes : []
     const agoraIso = new Date().toISOString()
 
@@ -1626,7 +1586,6 @@ async function criarReservas(usuarioAutenticado, datas, dados) {
 
         console.error(erroNovaReserva)
 
-        // Devolve as reservas dos alunos ao que eram antes
         for (const original of reservasDeAlunos) {
 
             const { error: erroRestauracao } = await supabaseAdmin
@@ -1644,7 +1603,6 @@ async function criarReservas(usuarioAutenticado, datas, dados) {
             }
         }
 
-        // 23505 = índice único; 23P01 = restrição de sobreposição do banco
         if (erroNovaReserva.code === '23505' || erroNovaReserva.code === '23P01') {
             return resposta(409, {
                 sucesso: false,
@@ -1657,7 +1615,6 @@ async function criarReservas(usuarioAutenticado, datas, dados) {
         return resposta(400, { sucesso: false, mensagem: 'Não foi possível criar a reserva.' })
     }
 
-    // Cada aluno recebe o aviso com o horário da reserva DELE
     if (reservasDeAlunos.length > 0) {
 
         const avisos = reservasDeAlunos.map((reserva) => ({
@@ -1685,7 +1642,6 @@ async function criarReservas(usuarioAutenticado, datas, dados) {
         }
     }
 
-    // Reserva de aluno chega como pendente: avisa os administradores
     if (status === 'PENDENTE') {
 
         await notificarAdministradores(
@@ -1737,7 +1693,6 @@ app.post('/reservas', async (c) => {
     }
 })
 
-// Reserva recorrente: todas as datas de uma vez (só professor e administrador)
 app.post('/reservas/recorrente', async (c) => {
 
     try {
@@ -1843,8 +1798,6 @@ app.get('/notificacoes', async (c) => {
     }
 })
 
-// Marca várias notificações como lidas de uma vez.
-// Fica antes de '/notificacoes/:id' para "lidas" não ser lido como um id.
 app.patch('/notificacoes/lidas', async (c) => {
 
     try {
@@ -1875,8 +1828,6 @@ app.patch('/notificacoes/lidas', async (c) => {
             return c.json({ sucesso: false, mensagem: 'Lista de notificações inválida.' }, 400)
         }
 
-        // O filtro por id_usuario garante que só as notificações da própria
-        // pessoa são alteradas, mesmo que venham ids de outra pessoa.
         const { data, error } = await supabaseAdmin
             .from('notificacao')
             .update({ lida: true })
@@ -2543,9 +2494,6 @@ registrarRotasContasBloqueios(app, {
     formatarHorario
 })
 
-// ---------- Pendentes que passaram do horário ----------
-// Uma reserva pendente que terminou sem ser analisada é cancelada sozinha,
-// libera o histórico do admin e o aluno recebe um aviso.
 async function expirarPendentesVencidas() {
 
     try {

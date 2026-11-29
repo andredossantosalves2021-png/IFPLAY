@@ -1,10 +1,3 @@
-// aviso.js — roda dentro do dashboard (uma linha no dashboard.html).
-//
-// Faz duas coisas, sem mexer no dashboard.js:
-//  - Administrador: mostra o botão "Histórico" no menu.
-//  - Aluno: quando uma reserva termina, mostra um aviso pedindo a avaliação
-//    e um botão "Avaliar quadra" no menu enquanto houver algo pendente.
-
 (function () {
 
     let usuario = null;
@@ -21,8 +14,6 @@
     const quadro = document.getElementById('dashFrame');
 
     if (!barra || !quadro) return;
-
-    // ---------- Estilo do aviso ----------
 
     const estilo = document.createElement('style');
 
@@ -116,7 +107,6 @@
 
     document.head.appendChild(estilo);
 
-    // ---------- Apoio ----------
 
     function abrirNoQuadro(endereco) {
         quadro.src = endereco;
@@ -141,14 +131,11 @@
         return link;
     }
 
-    // ---------- Administrador: botão Histórico ----------
-
     if (usuario.tipo_usuario === 'ADMINISTRADOR') {
         garantirLink('linkHistorico', 'Histórico', '../HISTORICO/historico.html');
         return;
     }
 
-    // ---------- Aluno: avaliação depois da reserva ----------
 
     if (usuario.tipo_usuario !== 'ALUNO') return;
 
@@ -167,10 +154,9 @@
             const lista = lerAvisadas();
             lista.push(String(id));
             sessionStorage.setItem(CHAVE_AVISADAS, JSON.stringify(lista));
-        } catch (e) { /* sem sessionStorage: o aviso pode repetir, sem problema */ }
+        } catch (e) { }
     }
 
-    // Janela do aviso (montada uma vez, reaproveitada)
     const fundo = document.createElement('div');
     fundo.className = 'ifp-fundo';
     fundo.hidden = true;
@@ -266,7 +252,6 @@
         botaoSim.focus();
     }
 
-    // Botão no menu, com contador
     let linkAvaliar = null;
     let contadorAvaliar = null;
 
@@ -319,7 +304,6 @@
         }
     }
 
-    // O formulário avisa quando uma avaliação é enviada.
     window.addEventListener('message', function (e) {
         if (e.origin === window.location.origin && e.data && e.data.tipo === 'ifplay-feedback-enviado') {
             verificar(false);
@@ -328,7 +312,6 @@
 
     verificar(true);
 
-    // Confere de novo a cada 5 minutos (uma reserva pode terminar com o site aberto).
     setInterval(function () { verificar(true); }, 5 * 60 * 1000);
 
 })();
