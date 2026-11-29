@@ -1,12 +1,3 @@
-// Envio de e-mail pelo Brevo (API HTTP).
-// O plano gratuito do Render bloqueia SMTP (portas 25, 465 e 587), por isso
-// o envio é feito por HTTPS. Variáveis de ambiente:
-//   BREVO_API_KEY    chave da API do Brevo
-//   EMAIL_REMETENTE  e-mail confirmado no Brevo como remetente
-//   APP_URL          endereço público do site (para os links nos e-mails)
-// Sem BREVO_API_KEY o e-mail não é enviado: ele aparece no terminal do
-// servidor, o que basta para testar localmente.
-
 const NOME_REMETENTE = 'IFPlay'
 
 export function emailConfigurado() {
@@ -26,7 +17,6 @@ export function escaparHtml(texto) {
         .replace(/'/g, '&#39;')
 }
 
-// Moldura simples, com as cores do IFPlay, para todos os e-mails
 export function montarHtml({ titulo, paragrafos, botao }) {
 
     const corpo = paragrafos

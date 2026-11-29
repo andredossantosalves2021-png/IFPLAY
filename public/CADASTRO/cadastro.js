@@ -100,14 +100,11 @@ form.addEventListener('submit', async (e) => {
     }
 });
 
-// Aviso estilizado (no lugar do alert nativo do navegador)
 function mostrarCadastroEnviado(mensagem) {
 
     const modal = document.getElementById('modalCadastroEnviado');
     const botao = document.getElementById('btnCadastroEnviado');
 
-    // O servidor manda "Cadastro enviado! Aguarde a aprovação de um administrador."
-    // O título já diz "Cadastro enviado!", então tiramos a repetição do texto.
     const texto = String(mensagem || '')
         .replace(/^\s*Cadastro enviado!?\s*/i, '')
         .trim();

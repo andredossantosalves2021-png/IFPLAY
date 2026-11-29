@@ -776,7 +776,7 @@ html.dark-mode .tag-evento {
         font-size: 15px;
     }
 }
-/* Bloqueios de horário (manutenção, feriado...) */
+
 .day.dia-bloqueado {
     background-image: repeating-linear-gradient(
         -45deg,

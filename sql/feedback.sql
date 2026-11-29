@@ -1,9 +1,3 @@
--- IFPlay: tabela de avaliações (feedback) das reservas
--- Rode este arquivo inteiro no Supabase: SQL Editor > New query > Run.
--- Pode rodar mais de uma vez sem problema.
-
--- Os tipos dos ids são copiados das tabelas que já existem, então não
--- importa se o seu id_reserva / id_usuario é número ou uuid.
 DO $$
 DECLARE
     tipo_id_reserva text;
@@ -50,8 +44,6 @@ END $$;
 CREATE INDEX IF NOT EXISTS feedback_reserva_problema_idx
     ON public.feedback_reserva (tem_problema, criado_em DESC);
 
--- Mesmo esquema das outras tabelas: RLS ligado com políticas liberadas
--- (quem controla o acesso é o servidor) e permissões explícitas.
 ALTER TABLE public.feedback_reserva ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "feedback_select" ON public.feedback_reserva;

@@ -17,7 +17,7 @@ body {
 
 .navbar {
     display: flex;
-    justify-content: center; /* era space-between: agora as barras ficam no meio */
+    justify-content: center; 
     align-items: center;
     flex-wrap: wrap;
     gap: clamp(8px, 1.5%, 15px);
@@ -168,7 +168,6 @@ body {
     overflow-y: auto;
 }
 
-/* Barra de ações: selecionar várias / marcar como lidas */
 .acoes-notificacoes {
     display: flex;
     flex-wrap: wrap;
@@ -244,7 +243,6 @@ body {
     background-color: #f3f4f6;
 }
 
-/* Abas por tipo (só para administrador) */
 .filtros-notificacoes {
     display: flex;
     flex-wrap: wrap;
@@ -407,7 +405,7 @@ body {
 
 .iframe-container {
     width: 100%;
-    display: flex;            /* centraliza o iframe sem mudar o tamanho dele */
+    display: flex;          
     justify-content: center;
 }
 
@@ -680,7 +678,6 @@ html.dark-mode .btn-cancelar:hover {
 }
 
 @media (max-width: 768px) {
-    /* telas pequenas: empilha e centraliza tudo, sem mudar tamanhos */
     body {
         flex-direction: column;
         align-items: center;
@@ -765,9 +762,6 @@ html.dark-mode .btn-cancelar:hover {
         max-height: calc(70vh - 215px);
     }
 }
-/* ---------- Layout sem rolagem ----------
-   A página ocupa exatamente a altura da tela: a barra de cima fica fixa
-   e o iframe usa o espaço que sobra. Só o conteúdo de dentro do iframe rola. */
 
 html,
 body {

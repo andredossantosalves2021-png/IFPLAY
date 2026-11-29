@@ -199,7 +199,7 @@ body {
         top: 20px;
     }
 }
-/* Botão de mostrar/esconder senha (fica no lugar do cadeado) */
+
 .botao-ver-senha {
     position: absolute;
     right: 10px;
@@ -246,7 +246,6 @@ body {
     text-decoration: underline;
 }
 
-/* Tela de redefinir senha */
 .texto-explicacao {
     text-align: center;
     font-size: 14px;
@@ -263,11 +262,6 @@ body {
     display: none !important;
 }
 
-/* =====================================================================
-   Visual alinhado com a tela de cadastro: cartão branco, logo acima
-   do cartão (sem encostar), botão azul, textos de exemplo em cinza e
-   sem o fundo azul que o Chrome põe nos campos preenchidos sozinhos.
-   ===================================================================== */
 
 body {
     flex-direction: column;
@@ -311,7 +305,6 @@ body {
     color: #6b7280;
 }
 
-/* Campo preenchido pelo navegador: mantém branco em vez de azul */
 .input-login input:-webkit-autofill,
 .input-login input:-webkit-autofill:hover,
 .input-login input:-webkit-autofill:focus {

@@ -81,8 +81,6 @@ function renderizarCadastros(cadastros) {
         const item = document.createElement('div');
         item.className = 'cadastro-item';
 
-        // textContent (e não innerHTML): o nome e o e-mail são digitados por
-        // quem se cadastra e nunca podem virar HTML/JavaScript na tela do admin.
         const linhaNome = document.createElement('p');
         const nomeForte = document.createElement('strong');
         nomeForte.textContent = cadastro.nome;

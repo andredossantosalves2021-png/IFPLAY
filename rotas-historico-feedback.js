@@ -1,32 +1,8 @@
-// rotas-historico-feedback.js
-//
-// Rotas novas do IFPlay: histórico de reservas (só administrador) e
-// feedback do aluno depois que a reserva termina.
-//
-// Como usar no server.js (depois de criar o `supabase`):
-//
-//   import { registrarRotasHistoricoFeedback } from './rotas-historico-feedback.js'
-//   registrarRotasHistoricoFeedback(app, supabaseAdmin, obterUsuarioAutenticado)
-//
-// Quem está logado vem sempre do cookie de sessão (obterUsuarioAutenticado),
-// nunca de um id enviado pelo navegador.
-//
-// Este arquivo não altera nenhuma rota existente.
-
-// ---------- Configurações (pode ajustar) ----------
-
-// Quantos dias depois do fim da reserva o aluno ainda pode avaliar.
 const JANELA_FEEDBACK_DIAS = 7
-
-// Quem recebe o pedido de avaliação. Para incluir professores: ['ALUNO', 'PROFESSOR']
 const TIPOS_COM_FEEDBACK = ['ALUNO']
-
-// ---------- Valores aceitos ----------
-
 const TIPOS_RESERVA = ['JOGO_LIVRE', 'AULA', 'EVENTO']
 const ESTADOS_QUADRA = ['LIMPA', 'ACEITAVEL', 'SUJA']
 const NIVEIS_ITEM = ['OK', 'PROBLEMA', 'NAO_USEI']
-// Nomes que aparecem no aviso enviado ao administrador
 const ROTULOS_ITENS = {
     piso: 'piso',
     rede_volei: 'rede de vôlei',
@@ -47,10 +23,6 @@ const ITENS = [
 
 const DATA_REGEX = /^\d{4}-\d{2}-\d{2}$/
 
-// ---------- Funções auxiliares ----------
-
-// Data e hora de agora em Brasília. O Render roda em UTC, então não dá
-// para usar new Date() direto.
 function agoraSaoPaulo() {
     const agora = new Date()
 
@@ -75,7 +47,6 @@ function subtrairDias(dataISO, dias) {
     return d.toISOString().slice(0, 10)
 }
 
-// Filtro do Supabase: reservas que já terminaram.
 function filtroFinalizada(agora) {
     return (
         'data_reserva.lt.' + agora.data +
@@ -84,7 +55,6 @@ function filtroFinalizada(agora) {
     )
 }
 
-// Tira caracteres que quebrariam o filtro .or() do Supabase.
 function limparBusca(texto) {
     return String(texto || '')
         .replace(/[,()%*\\"'`;]/g, ' ')
@@ -101,7 +71,6 @@ function tabelaFeedbackAusente(error) {
     )
 }
 
-// Confere a sessão (cookie) e se quem está logado é administrador.
 async function exigirAdmin(obterUsuarioAutenticado, c) {
 
     const usuario = await obterUsuarioAutenticado(c)
@@ -121,8 +90,6 @@ async function exigirAdmin(obterUsuarioAutenticado, c) {
     return { ok: true, usuario }
 }
 
-// Reserva aprovada que aconteceu logo antes desta (serve de contexto
-// para o administrador quando alguém relata um problema).
 async function buscarReservaAnterior(supabase, reserva) {
 
     const { data, error } = await supabase
@@ -152,11 +119,8 @@ async function buscarReservaAnterior(supabase, reserva) {
     }
 }
 
-// ---------- Rotas ----------
-
 export function registrarRotasHistoricoFeedback(app, supabase, obterUsuarioAutenticado) {
 
-    // ===== Histórico de reservas (só administrador) =====
     app.get('/historico', async (c) => {
 
         try {
@@ -190,7 +154,6 @@ export function registrarRotasHistoricoFeedback(app, supabase, obterUsuarioAuten
                 tem_mais: false
             }
 
-            // Busca por nome (ou RA, se for só número)
             let idsUsuarios = null
 
             if (busca) {
@@ -217,7 +180,6 @@ export function registrarRotasHistoricoFeedback(app, supabase, obterUsuarioAuten
                 }
             }
 
-            // Só reservas com problema relatado
             let idsComProblema = null
 
             if (somenteProblemas) {
@@ -274,7 +236,6 @@ export function registrarRotasHistoricoFeedback(app, supabase, obterUsuarioAuten
                 return c.json({ sucesso: false, mensagem: error.message }, 400)
             }
 
-            // Avaliações dessas reservas
             const mapaFeedback = new Map()
             let feedbackIndisponivel = false
 
@@ -286,7 +247,6 @@ export function registrarRotasHistoricoFeedback(app, supabase, obterUsuarioAuten
                     .in('id_reserva', reservas.map((r) => r.id_reserva))
 
                 if (erroFeedback) {
-                    // O histórico continua funcionando mesmo sem a tabela de feedback.
                     console.error(erroFeedback)
                     feedbackIndisponivel = true
                 } else {
@@ -360,7 +320,6 @@ export function registrarRotasHistoricoFeedback(app, supabase, obterUsuarioAuten
         }
     })
 
-    // ===== Avaliações que o usuário ainda precisa responder =====
     app.get('/feedbacks/pendentes', async (c) => {
 
         try {
@@ -372,8 +331,6 @@ export function registrarRotasHistoricoFeedback(app, supabase, obterUsuarioAuten
             }
 
             const idUsuario = usuario.id_usuario
-
-            // Quem não avalia recebe uma lista vazia (não é erro).
             if (!TIPOS_COM_FEEDBACK.includes(usuario.tipo_usuario)) {
                 return c.json({ sucesso: true, pendentes: [] })
             }
@@ -407,7 +364,6 @@ export function registrarRotasHistoricoFeedback(app, supabase, obterUsuarioAuten
                 .in('id_reserva', reservas.map((r) => r.id_reserva))
 
             if (erroFeedback) {
-                // Sem a tabela, não incomoda o aluno com pedidos de avaliação.
                 console.error(erroFeedback)
                 return c.json({ sucesso: true, pendentes: [] })
             }
@@ -427,7 +383,6 @@ export function registrarRotasHistoricoFeedback(app, supabase, obterUsuarioAuten
         }
     })
 
-    // ===== Enviar a avaliação =====
     app.post('/feedbacks', async (c) => {
 
         try {
@@ -468,7 +423,6 @@ export function registrarRotasHistoricoFeedback(app, supabase, obterUsuarioAuten
                 }, 400)
             }
 
-            // Respostas por item: o que não vier fica como "não usei".
             const itensFinal = {}
 
             for (const chave of ITENS) {
@@ -574,8 +528,6 @@ export function registrarRotasHistoricoFeedback(app, supabase, obterUsuarioAuten
                 return c.json({ sucesso: false, mensagem: error.message }, 400)
             }
 
-            // Avaliação com problema: avisa os administradores pelo sino.
-            // Se o aviso falhar, a avaliação já foi salva e o aluno não é afetado.
             if (temProblema) {
                 try {
 

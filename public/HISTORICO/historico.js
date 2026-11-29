@@ -1,5 +1,3 @@
-// Histórico de reservas (só administrador)
-
 const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
 
 if (!usuario) {
@@ -17,7 +15,6 @@ if (localStorage.getItem('tema') === 'true') {
     document.documentElement.classList.add('dark-mode');
 }
 
-// ---------- Textos ----------
 
 const TIPO_RESERVA = {
     JOGO_LIVRE: 'Jogo livre',
@@ -58,8 +55,6 @@ const NIVEL_ITEM = {
     NAO_USEI: 'Não usou'
 };
 
-// ---------- Elementos ----------
-
 const formulario = document.getElementById('filtros');
 const campoBusca = document.getElementById('busca');
 const campoDe = document.getElementById('de');
@@ -74,9 +69,6 @@ const resumo = document.getElementById('resumo');
 let paginaAtual = 1;
 let carregando = false;
 
-// ---------- Funções de apoio ----------
-
-// Cria um elemento com texto seguro (nunca interpreta HTML).
 function criar(tag, classe, texto) {
     const el = document.createElement(tag);
     if (classe) el.className = classe;
@@ -102,8 +94,6 @@ function mostrarMensagem(texto, classe) {
     limparLista();
     lista.appendChild(criar('p', classe, texto));
 }
-
-// ---------- Montagem de cada reserva ----------
 
 function montarDetalhes(reserva) {
 
@@ -215,7 +205,6 @@ function montarItem(reserva) {
     return item;
 }
 
-// ---------- Busca no servidor ----------
 
 function montarUrl(pagina) {
 
@@ -303,7 +292,6 @@ async function carregar(pagina) {
     }
 }
 
-// ---------- Eventos ----------
 
 formulario.addEventListener('submit', function (evento) {
     evento.preventDefault();

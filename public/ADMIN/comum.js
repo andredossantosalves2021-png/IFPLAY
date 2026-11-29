@@ -1,5 +1,3 @@
-// Funções comuns das telas de administrador (Usuários e Bloqueios).
-
 (function () {
 
     if (localStorage.getItem('tema') === 'true') {
@@ -29,7 +27,6 @@
         tempoAviso = setTimeout(() => aviso.classList.remove('visivel'), 4500);
     };
 
-    // Janela de confirmação. "itens" (opcional) vira uma lista de texto.
     window.confirmar = function ({ titulo, texto, itens, botao, perigo }) {
 
         return new Promise((resolve) => {

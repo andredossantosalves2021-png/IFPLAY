@@ -1,6 +1,3 @@
-// Esqueci minha senha: sem token no endereço, pede o e-mail;
-// com #token=... (link do e-mail), mostra o formulário de nova senha.
-
 const formEmail = document.getElementById('formEmail');
 const formSenha = document.getElementById('formSenha');
 const mensagemEmail = document.getElementById('mensagemEmail');
@@ -8,7 +5,6 @@ const mensagemSenha = document.getElementById('mensagemSenha');
 
 const token = new URLSearchParams(window.location.hash.slice(1)).get('token');
 
-// Tira o token da barra de endereço (ele continua guardado na variável)
 if (token) {
     history.replaceState(null, '', window.location.pathname);
 }

@@ -1,5 +1,3 @@
-// Questionário que o aluno responde depois que a reserva termina
-
 const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
 
 if (!usuario) {
@@ -11,7 +9,6 @@ if (localStorage.getItem('tema') === 'true') {
     document.documentElement.classList.add('dark-mode');
 }
 
-// ---------- Perguntas (mesmas chaves que o servidor aceita) ----------
 
 const ESTADOS = [
     { valor: 'LIMPA', texto: 'Limpa e organizada', classe: '' },
@@ -40,7 +37,6 @@ const TIPO_RESERVA = {
     EVENTO: 'Evento'
 };
 
-// ---------- Elementos ----------
 
 const el = (id) => document.getElementById(id);
 
@@ -57,7 +53,6 @@ const botaoEnviar = el('btnEnviar');
 let pendentes = [];
 let reservaAtual = null;
 
-// ---------- Apoio ----------
 
 function criar(tag, classe, texto) {
     const e = document.createElement(tag);
@@ -94,7 +89,6 @@ function limparErro() {
     });
 }
 
-// Cria um botão de escolha (radio escondido + texto estilizado).
 function criarOpcao(nome, valor, texto, classeOpcao, classeExtra, marcado) {
     const rotulo = criar('label', classeOpcao + (classeExtra ? ' ' + classeExtra : ''));
 
@@ -115,7 +109,6 @@ function valorMarcado(nome) {
     return marcado ? marcado.value : null;
 }
 
-// ---------- Montagem do questionário ----------
 
 function montarQuestionario() {
 
@@ -182,7 +175,6 @@ function abrirReserva(reserva) {
     window.scrollTo(0, 0);
 }
 
-// Se alguma resposta indica problema, o campo de comentário pede detalhes.
 function atualizarDicaComentario() {
 
     const temProblema =
@@ -195,7 +187,6 @@ function atualizarDicaComentario() {
         : 'Ex.: a quadra estava ótima.';
 }
 
-// ---------- Envio ----------
 
 function lerResposta() {
 
@@ -248,7 +239,6 @@ async function enviar(evento) {
 
         const resultado = await requisicao.json();
 
-        // 409 = já tinha sido avaliada (por exemplo, em outra aba): trata como feito.
         if (!resultado.sucesso && requisicao.status !== 409) {
             mostrarErro(resultado.mensagem || 'Não foi possível enviar. Tente de novo.');
             return;
@@ -258,10 +248,9 @@ async function enviar(evento) {
             return String(p.id_reserva) !== String(reservaAtual.id_reserva);
         });
 
-        // Avisa o dashboard para atualizar o contador de avaliações.
         try {
             window.parent.postMessage({ tipo: 'ifplay-feedback-enviado' }, window.location.origin);
-        } catch (e) { /* sem dashboard em volta: tudo bem */ }
+        } catch (e) { }
 
         mostrarAgradecimento();
 
@@ -295,7 +284,6 @@ function mostrarAgradecimento() {
     window.scrollTo(0, 0);
 }
 
-// ---------- Início ----------
 
 async function iniciar() {
 
@@ -320,7 +308,6 @@ async function iniciar() {
             return;
         }
 
-        // ?reserva=ID abre direto aquela reserva; senão, a mais recente.
         const pedida = new URLSearchParams(window.location.search).get('reserva');
 
         const escolhida =

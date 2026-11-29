@@ -146,8 +146,6 @@ body {
     cursor: pointer;
 }
 
-/* ===== Celular ===== */
-
 @media (max-width: 480px) {
 
     body {
@@ -187,8 +185,6 @@ body {
         height: 48px;
     }
 }
-
-/* ===== Aviso: cadastro enviado ===== */
 
 .modal-overlay {
     position: fixed;
@@ -257,7 +253,6 @@ body {
     .modal-aviso { animation: none; }
 }
 
-/* Botão de mostrar/esconder senha (fica no lugar do cadeado) */
 .botao-ver-senha {
     position: absolute;
     right: 10px;
@@ -299,7 +294,6 @@ body {
     color: #4b5563;
 }
 
-/* Textos de exemplo em cinza e sem o fundo azul do preenchimento automático */
 .input-cadastro input {
     color: #111827;
 }
@@ -322,7 +316,6 @@ body {
     transition: background-color 9999s ease-out;
 }
 
-/* ---------- Versão compacta: o cadastro cabe na tela sem rolar ---------- */
 
 body {
     padding: 16px;
