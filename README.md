@@ -1,143 +1,58 @@
-# IFPlay
+IFPlay
 
-Sistema web de gerenciamento e agendamento da quadra esportiva do Instituto Federal, desenvolvido para a disciplina PROJETEC.
+Sobre o projeto
+O IFPlay é um projeto acadêmico desenvolvido no IFMG – Campus Sabará, com o objetivo de facilitar a organização e o agendamento de horários de utilização da quadra esportiva da instituição.
+A plataforma foi pensada para facilitar a comunicação e o gerenciamento das reservas, oferecendo um ambiente específico para alunos, professores e administradores.
 
-## Sobre o Projeto
 
-O IFPlay tem como objetivo facilitar a reserva da quadra esportiva do Instituto Federal por meio de uma plataforma web simples e organizada. O sistema permite que alunos, professores e administradores realizem reservas, acompanhem agendamentos e utilizem recursos complementares, como calendário, notificações e reclamações.
+Objetivos
 
-## Funcionalidades
+Facilitar o agendamento da quadra esportiva.
+Evitar conflitos entre reservas.
+Melhorar a organização dos horários de utilização.
+Permitir que alunos e professores consultem a disponibilidade da quadra.
+Centralizar o gerenciamento das reservas em uma única plataforma.
 
-* Login de usuários por RA e senha;
-* Diferentes tipos de usuários (Aluno, Professor e Administrador);
-* Agendamento de reservas da quadra;
-* Reservas recorrentes para professores e administradores;
-* Visualização de reservas existentes;
-* Calendário de reservas;
-* Sistema de notificações;
-* Registro de reclamações;
-* Modo escuro.
 
-## Tecnologias Utilizadas
+Funcionalidades
 
-### Front-end
+Autenticação e controle de acesso dos usuários.
+Diferentes níveis de permissão para alunos, professores e administradores.
+Agendamento e gerenciamento de reservas.
+Consulta de horários disponíveis.
+Gerenciamento de usuários e permissões.
+Envio de notificações e mensagens por e-mail.
+Área administrativa para gerenciamento do sistema.
 
-* HTML5
-* CSS3
-* JavaScript
 
-### Back-end
+Tecnologias utilizadas
 
-* Node.js
-* Hono
+Front-end
+HTML
+CSS
+JavaScript
+Back-end
+Node.js
+Hono
+Banco de dados
+Supabase
+PostgreSQL
 
-### Banco de Dados
 
-* Supabase (PostgreSQL)
+Integrações e ferramentas
 
-### Ferramentas de Desenvolvimento
+Brevo (envio de e-mails)
+Git e GitHub
+Visual Studio Code
+Railway e Render (hospedagem utilizada durante o desenvolvimento)
 
-* Git
-* GitHub
-* Visual Studio Code
 
-## Estrutura do Projeto
+Hospedagem e disponibilidade
 
-```text
-PROJETEC
-│
-├── public
-│   ├── LOGIN
-│   ├── DASHBOARD
-│   ├── AGENDA
-│   ├── RESERVA
-│   ├── CALENDARIO
-│   ├── CSS
-│   ├── JS
-│   └── LOGO
-│
-├── server.js
-├── package.json
-├── package-lock.json
-├── .env
-└── README.md
-```
+O IFPlay chegou a ser hospedado durante o período de desenvolvimento e execução do projeto acadêmico. Entretanto, os serviços de hospedagem, incluindo Railway e Render, foram encerrados após o término do pagamento dos servidores.
+Por esse motivo, atualmente o sistema não está disponível para acesso on-line. O código-fonte permanece disponível neste repositório para consulta e estudo.
 
-## Configuração do Ambiente Local
 
-### Primeira vez utilizando o projeto
+Contexto acadêmico
 
-Instale todas as dependências:
-
-```bash
-npm install
-```
-
-## Executando a Aplicação
-
-Sempre antes de começar a mexer no projeto:
-
-```bash
-git pull
-npm run dev
-```
-
-O sistema ficará disponível em:
-
-```text
-http://localhost:3333
-ifplay.up.railway.app
-```
-
-## Salvando Alterações
-
-Depois de realizar mudanças no projeto:
-
-```bash
-git add .
-git commit -m "mensagem"
-git push
-```
-
-Caso seja necessário reiniciar o servidor Node.js:
-
-```powershell
-netstat -ano | findstr :3333
-taskkill /PID <numero_que_apareceu> /F
-npm run dev 
-```
-
-## Banco de Dados
-
-O banco de dados utiliza PostgreSQL através do Supabase.
-
-## Usuários de Teste
-
-**Aluno**
-
-* RA: 123456
-* Senha: 123
-
-**Administrador**
-
-* RA: arthurluiz@gmail.com
-* Senha: 6742
-
-**Professor/Servidor**
-
-* RA: 987654
-* Senha: 123456
-
-## Integrantes
-
-* André Alves
-* Arthur Luiz
-* Claudio Junio
-* Diogo Rocha
-* Geovanna
-* Othávio Camillo
-* Stephanie
-
-## Status do Projeto
-
-Finalizado.
+O projeto foi desenvolvido no âmbito do PROJETEC, no IFMG – Campus Sabará, como uma proposta de solução tecnológica para melhorar a organização e a utilização dos espaços esportivos da instituição.
